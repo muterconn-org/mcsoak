@@ -1,4 +1,4 @@
-module github.com/ilyasbit/mcsoak
+module github.com/muterconn-org/mcsoak
 
 go 1.26.0
 

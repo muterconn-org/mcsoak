@@ -4,7 +4,7 @@ import (
 	"net"
 	"testing"
 
-	"github.com/ilyasbit/mcsoak/dnsleak"
+	"github.com/muterconn-org/mcsoak/dnsleak"
 	"go.uber.org/goleak"
 )
 

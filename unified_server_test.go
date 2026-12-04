@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ilyasbit/mcsoak/reflector"
-	"github.com/ilyasbit/mcsoak/tcpfp"
+	"github.com/muterconn-org/mcsoak/reflector"
+	"github.com/muterconn-org/mcsoak/tcpfp"
 	"github.com/quic-go/quic-go/http3"
 )
 

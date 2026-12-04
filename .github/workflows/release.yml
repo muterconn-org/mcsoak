@@ -7,7 +7,7 @@ on:
 
 jobs:
   release:
-    uses: ilyasbit/.github/.github/workflows/reusable-go-release.yml@main
+    uses: muterconn-org/.github/.github/workflows/reusable-go-release.yml@main
     with:
       binary_name: mcsoak
       entrypoint: ./cmd/mcsoak

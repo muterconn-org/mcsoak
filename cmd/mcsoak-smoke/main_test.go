@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ilyasbit/mcsoak"
-	"github.com/ilyasbit/mcsoak/dnsleak"
-	"github.com/ilyasbit/mcsoak/reflector"
-	"github.com/ilyasbit/mcsoak/tcpfp"
+	"github.com/muterconn-org/mcsoak"
+	"github.com/muterconn-org/mcsoak/dnsleak"
+	"github.com/muterconn-org/mcsoak/reflector"
+	"github.com/muterconn-org/mcsoak/tcpfp"
 )
 
 func TestRunSmokeEndToEnd(t *testing.T) {
