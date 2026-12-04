@@ -1,0 +1,17 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  ci:
+    uses: ilyasbit/.github/.github/workflows/reusable-go-ci.yml@main
+    with:
+      windows_vet: false
+    secrets:
+      MC_READ_TOKEN: ${{ secrets.MC_READ_TOKEN }}
