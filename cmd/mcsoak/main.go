@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"syscall"
@@ -22,6 +23,34 @@ import (
 	"github.com/muterconn-org/mcsoak/tcpfp"
 	"github.com/quic-go/quic-go/http3"
 )
+
+var (
+	CurrentVersion = "dev"
+	Commit         = "unknown"
+	BuildTime      = "unknown"
+	readBuildInfo  = debug.ReadBuildInfo
+)
+
+func buildVersionString() string {
+	commit := Commit
+	if commit == "" || commit == "unknown" {
+		if info, ok := readBuildInfo(); ok && info != nil {
+			for _, setting := range info.Settings {
+				if setting.Key == "vcs.revision" && setting.Value != "" {
+					commit = setting.Value
+					if len(commit) > 12 {
+						commit = commit[:12]
+					}
+					break
+				}
+			}
+		}
+		if commit == "" {
+			commit = "unknown"
+		}
+	}
+	return fmt.Sprintf("%s (commit %s, built %s)", CurrentVersion, commit, BuildTime)
+}
 
 func getEnv(key, defaultVal string) string {
 	if val, ok := os.LookupEnv(key); ok && val != "" {
@@ -147,7 +176,14 @@ func run() error {
 	dnsValidateNSFlag := flag.Bool("dns-validate-ns", getEnvBool("MCSOAK_DNS_VALIDATE_NS", false), "Validate NS delegation via public resolver on startup")
 	dnsResolverFlag := flag.String("dns-resolver", getEnv("MCSOAK_DNS_RESOLVER", "1.1.1.1:53"), "Resolver address used for NS delegation validation")
 	asnDBFlag := flag.String("asn-db", getEnv("MCSOAK_ASN_DB", ""), "Path to MaxMind .mmdb ASN database")
+	versionFlag := flag.Bool("version", false, "Print version and exit")
 	flag.Parse()
+
+	if *versionFlag {
+		fmt.Printf("mcsoak %s\n", buildVersionString())
+		return nil
+	}
+	log.Printf("mcsoak version %s", buildVersionString())
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()

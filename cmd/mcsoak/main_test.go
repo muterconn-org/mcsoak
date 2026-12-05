@@ -2,6 +2,7 @@ package main
 
 import (
 	"net"
+	"runtime/debug"
 	"testing"
 
 	"github.com/muterconn-org/mcsoak/dnsleak"
@@ -198,4 +199,82 @@ func TestInitDNSStoreGated(t *testing.T) {
 	if store := initDNSStore(true, "dns.muterconn.com"); store == nil {
 		t.Fatal("expected non-nil dnsStore when -dnsleak=true")
 	}
+}
+
+func TestBuildVersionString(t *testing.T) {
+	origVersion := CurrentVersion
+	origCommit := Commit
+	origBuildTime := BuildTime
+	origReadBuildInfo := readBuildInfo
+	t.Cleanup(func() {
+		CurrentVersion = origVersion
+		Commit = origCommit
+		BuildTime = origBuildTime
+		readBuildInfo = origReadBuildInfo
+	})
+
+	t.Run("explicit ldflags values", func(t *testing.T) {
+		CurrentVersion = "v0.1.0"
+		Commit = "abc1234"
+		BuildTime = "2026-12-05T08:00:00Z"
+		readBuildInfo = func() (*debug.BuildInfo, bool) {
+			t.Fatal("readBuildInfo should not be called when Commit is explicitly set")
+			return nil, false
+		}
+
+		got := buildVersionString()
+		want := "v0.1.0 (commit abc1234, built 2026-12-05T08:00:00Z)"
+		if got != want {
+			t.Fatalf("buildVersionString() = %q, want %q", got, want)
+		}
+	})
+
+	t.Run("unknown commit falls back to vcs.revision", func(t *testing.T) {
+		CurrentVersion = "dev"
+		Commit = "unknown"
+		BuildTime = "unknown"
+		readBuildInfo = func() (*debug.BuildInfo, bool) {
+			return &debug.BuildInfo{
+				Settings: []debug.BuildSetting{
+					{Key: "vcs.revision", Value: "0123456789abcdef0123456789abcdef"},
+				},
+			}, true
+		}
+
+		got := buildVersionString()
+		want := "dev (commit 0123456789ab, built unknown)"
+		if got != want {
+			t.Fatalf("buildVersionString() = %q, want %q", got, want)
+		}
+	})
+
+	t.Run("unknown commit without vcs.revision stays unknown", func(t *testing.T) {
+		CurrentVersion = "dev"
+		Commit = "unknown"
+		BuildTime = "unknown"
+		readBuildInfo = func() (*debug.BuildInfo, bool) {
+			return &debug.BuildInfo{}, true
+		}
+
+		got := buildVersionString()
+		want := "dev (commit unknown, built unknown)"
+		if got != want {
+			t.Fatalf("buildVersionString() = %q, want %q", got, want)
+		}
+	})
+
+	t.Run("empty commit with unavailable build info stays unknown", func(t *testing.T) {
+		CurrentVersion = "v1.0.0"
+		Commit = ""
+		BuildTime = "2026-12-05T08:00:00Z"
+		readBuildInfo = func() (*debug.BuildInfo, bool) {
+			return nil, false
+		}
+
+		got := buildVersionString()
+		want := "v1.0.0 (commit unknown, built 2026-12-05T08:00:00Z)"
+		if got != want {
+			t.Fatalf("buildVersionString() = %q, want %q", got, want)
+		}
+	})
 }
