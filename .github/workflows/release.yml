@@ -5,6 +5,9 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: write
+
 jobs:
   release:
     uses: muterconn-org/.github/.github/workflows/reusable-go-release.yml@main
